@@ -127,29 +127,10 @@ levene.test(y, trat, location = "mean")
 ## Se p-value < 0.05 - rejeitamos h0
 # Concluímos ao nível de 5% de significância
 # que as variâncias são iguais (homocedásticas)
+
 levene.test(y, trat, location = "median")
 
 # Conduzir a ANOVA com teste de Tukey
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

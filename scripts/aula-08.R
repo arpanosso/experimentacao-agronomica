@@ -136,8 +136,25 @@ levene.test(y, trat, location = "median")
 # caso seja, deve-se usar a transformação
 # Variavel Transformada: yt= y^(1-b/2)
 # onde b é a estimativa do coeficiente angular da regressão
+# HETEROCEDASTICIDADE for IRREGULAR, devemos utilizar um teste não paramétrico
 
 
+#Homogeneidade das Variâncias (Transformações - Box-Cox)
+# A tranformação Box-Cox é uma das possíveis formas de contornar o problema de dados
+# que não obedecem os pressupostos da análise de variância, como normalidade dos dados.
+require(MASS)
+boxcox(mod_prod,seq(-5,5,0.2))
+
+# se lambda não difere de 1 = Homocedástico
+# se lambda difere de 1 = Transformacao:
+### Yt=Y^lambda    se lambda difere de 0
+### Yt=log(Y) se lambda não difere de 0
+
+box_cox <- boxcox(mod_prod)
+tibble(
+  lambda = box_cox$x,
+  log_likelihood = box_cox$y
+) |> arrange(desc(log_likelihood))
 
 # Conduzir a ANOVA com teste de Tukey
 

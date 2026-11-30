@@ -83,7 +83,7 @@ data_set_prod |>
   trat <- as_factor(data_set_prod$trat)
 
   ## Criando o modelo da ANOVA
-  mod_prod <- aov(y ~ trat)
+  mod_prod <- aov(yt ~ trat)
 }
 
 ## Visualizar o quadro da ANOVA
@@ -122,13 +122,15 @@ library(lawstat)
 # testes de normalidade
 ## H0: As variâncias são Homogêneas (homocedasticidade)
 ## H1: As variâncias Não são homogêneas (heterocedasticidade)
-levene.test(y, trat, location = "mean")
+levene.test(yt, trat, location = "mean")
 ## Se p-value < 0.05 - rejeitamos h0
 # Concluímos ao nível de 5% de significância
 # que as variâncias são iguais (homocedásticas)
 
-levene.test(y, trat, location = "median")
-
+levene.test(yt, trat, location = "median")
+# Conclusão: rejeitamos H0 ao nível de 1% de significância
+# concluímos que os dados não são homocedásticos, ou seja, são
+# heterocedásticos.
 
 # Precisamos testar se a heterocedasticidade é
 # regular ou irregular, portanto, verificar se a regressão
@@ -136,19 +138,59 @@ levene.test(y, trat, location = "median")
 # caso seja, deve-se usar a transformação
 # Variavel Transformada: yt= y^(1-b/2)
 # onde b é a estimativa do coeficiente angular da regressão
-# HETEROCEDASTICIDADE for IRREGULAR, devemos utilizar um teste não paramétrico
+# HETEROCEDASTICIDADE for IRREGULAR, devemos utilizar
+# um teste não paramétrico
 
+## Teste de Bartlett
+# propocionalidade entre as médias e as variâncias dos tratamentos
+data_set_prod |>
+  group_by(trat) |>
+  summarise(
+    log_med = log(mean(y, na.rm = TRUE)),
+    log_var = log(var(y, na.rm = TRUE))
+  ) |>
+  ggplot(aes(x=log_med, y= log_var)) +
+  geom_point() +
+  theme_bw() +
+  geom_smooth(method = "lm", se=FALSE, color="red")
 
-#Homogeneidade das Variâncias (Transformações - Box-Cox)
-# A tranformação Box-Cox é uma das possíveis formas de contornar o problema de dados
-# que não obedecem os pressupostos da análise de variância, como normalidade dos dados.
+## Análise de regressão linear
+mod_reg <- lm(log_var ~log_med,
+              data = data_set_prod |>
+                group_by(trat) |>
+                summarise(
+                  log_med = log(mean(y, na.rm = TRUE)),
+                  log_var = log(var(y, na.rm = TRUE))
+                )
+              )
+summary.lm(mod_reg)
+# Extrair os coeficientes estimados na análise
+# de regressão
+a <- mod_reg$coefficients[[1]]
+b <- mod_reg$coefficients[[2]]
+
+# transformação dos dados
+# Uma vez que a heterocesticidade foi regular
+# o coeficiente b da análise de regresão foi
+# significativo pelo test t ao nível de 1% de
+# probabilidade, então, os dados podem ser transformados
+yt <- y^(1-b/2)
+
+# Homogeneidade das Variâncias (Transformações - Box-Cox)
+# A tranformação Box-Cox é uma das possíveis formas de
+# contornar o problema de dados
+# que não obedecem os pressupostos da análise de variância,
+# como normalidade dos dados.
 require(MASS)
-boxcox(mod_prod,seq(-5,5,0.2))
+boxcox(mod_prod,seq(-2,2,0.2))
 
 # se lambda não difere de 1 = Homocedástico
 # se lambda difere de 1 = Transformacao:
 ### Yt=Y^lambda    se lambda difere de 0
 ### Yt=log(Y) se lambda não difere de 0
+# como lambda não diferiu de zero (0) utilizaremos
+# a transformação logarítmica
+yt <- log(y)
 
 box_cox <- boxcox(mod_prod)
 tibble(
@@ -157,7 +199,18 @@ tibble(
 ) |> arrange(desc(log_likelihood))
 
 # Conduzir a ANOVA com teste de Tukey
+library(ExpDes)
+trat <- as_factor(data_set_prod$trat)
+yt <- (data_set_prod$y)^(1-b/2)
+crd(trat, yt,
+    quali = TRUE,
+    mcomp = "tukey",
+    sigF = 0.05,
+    sigT = 0.05)
 
-
-
+data_set_prod |>
+  group_by(trat) |>
+  summarise(
+    media = mean(y, na.rm=TRUE)
+  )
 

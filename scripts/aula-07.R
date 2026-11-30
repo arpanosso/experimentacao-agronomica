@@ -105,7 +105,7 @@ shapiro.test(rs)
 # p-value > 0.05 [0.01], não rejeitamos Ho e
 # concluímos que os resíduos seguem a
 # distribuição normal.
-boxplot(rs ~trat)
+boxplot(rs~trat)
 
 # Resíduos vs Preditos (outliers)
 yp <- predict(mod_racoes)
@@ -131,6 +131,37 @@ levene.test(y, trat, location = "mean")
 levene.test(y, trat, location = "median")
 
 # Conduzir a ANOVA com teste de Tukey
+library(ExpDes)
+
+trat <- as_factor(data_set_racoes$racoes)
+y <- data_set_racoes$a_peso
+crd(trat, y,
+    quali = TRUE, # Fator é qualitativo ou não
+    mcomp = "tukey", # teste de comparação de médias
+    sigF = 0.05, # Significância do teste F
+    sigT = 0.05, # significância das comparações múltiplas
+    )
+## CV da ANOVA é
+# raiz(QMresíduo)/média_geral
+sqrt(68.75)/mean(y)*100
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -1,0 +1,96 @@
+---
+title: "Aula 11"
+author: "Panosso, A. R."
+date: "2026-12-07"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      error = FALSE,
+                      message = FALSE,
+                      warning = FALSE)
+```
+
+# Rotina para Várias Variáveis
+
+## Carregando Pacotes
+
+Vamos carregar todos os pacotes para análise, para colocar a chunk usamos o atalho "CONTROL + ALT + i"
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(nortest)
+library(lawstat)
+```
+
+## Carregando o Banco de dados
+
+```{r}
+data_set_daninhas <- read_xlsx("../data/daninhas.xlsx") |> 
+  clean_names()
+```
+
+## Resumo do banco de dados
+
+```{r}
+glimpse(data_set_daninhas)
+```
+
+## Isolar os nomes das variáveis
+Precisamos criar um vetor de nomes que vão de "fito" até "gnasp"
+
+```{r}
+nomes <- data_set_daninhas |> 
+  select(fito:gnasp) |> 
+  names()
+```
+
+## Criar um loop (laço) para imprimir os nomes das variáveis na tela
+
+```{r}
+for(i in seq_along(nomes)){
+  print("-------------------------------------")
+  print(nomes[i])
+  print("-------------------------------------")
+  variavel <- nomes[i]
+  
+  df_aux <- data_set_daninhas |> 
+    select(trat, rep, !!sym(variavel)) |> 
+    rename(y = !!sym(variavel))
+  
+  trat <- as_factor(data_set_daninhas$trat)
+  
+  plot_hist <- df_aux |> 
+    ggplot(aes(x=y)) +
+    geom_histogram() +
+    theme_bw()
+  
+  print(plot_hist)
+}
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

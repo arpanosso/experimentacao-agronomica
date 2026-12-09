@@ -2,7 +2,8 @@
 title: "Aula 11"
 author: "Panosso, A. R."
 date: "2026-12-07"
-output: html_document
+output:
+  html_document: default
 ---
 
 ```{r setup, include=FALSE}
@@ -24,6 +25,7 @@ library(readxl)
 library(janitor)
 library(nortest)
 library(lawstat)
+library(ExpDes)
 ```
 
 ## Carregando o Banco de dados
@@ -51,24 +53,116 @@ nomes <- data_set_daninhas |>
 ## Criar um loop (laço) para imprimir os nomes das variáveis na tela
 
 ```{r}
+trat <- as_factor(data_set_daninhas$trat)
 for(i in seq_along(nomes)){
   print("-------------------------------------")
   print(nomes[i])
   print("-------------------------------------")
   variavel <- nomes[i]
   
+  # Isolando tratamento, repetição e a variável em um dataframe auxiliar
   df_aux <- data_set_daninhas |> 
     select(trat, rep, !!sym(variavel)) |> 
     rename(y = !!sym(variavel))
   
-  trat <- as_factor(data_set_daninhas$trat)
+  # Estatística descritiva por tratamento
+  print(df_aux |>
+    group_by(trat) |>
+    summarise(
+      media = mean(y, na.rm=TRUE),
+      n = n(),
+      variancia = var(y, na.rm=TRUE),
+      desv_pad = sd(y, na.rm=TRUE),
+      med = median(y, na.rm=TRUE),
+      menor = min(y, na.rm=TRUE),
+      maior = max(y, na.rm=TRUE),
+      cv = 100*desv_pad/media,
+      epm = desv_pad/sqrt(n)))
   
-  plot_hist <- df_aux |> 
+  # Visualização do Histograma
+  plot_hist <- df_aux |>
     ggplot(aes(x=y)) +
-    geom_histogram() +
+    geom_histogram(
+      color="black",
+      fill="lightgrey",
+      bins = 7 # controla o número de retângulos
+    ) +
     theme_bw()
   
+  # Boxplot
+  plot_box <- df_aux |>
+    ggplot(aes(x=trat, y=y, fill=as_factor(trat)))+
+    geom_boxplot() +
+    geom_jitter(color = "red")+
+    theme_bw() +
+    labs(fill="Tratamentos")
   print(plot_hist)
+  print(plot_box)
+  
+  # Criar o Modelo da ANOVA
+  ## isolar y e trat
+  y <- df_aux$y
+  mod <- aov(y ~ trat)
+  
+  
+  print("---------- Normalidade dos Resíduos --------")
+  ### isolar os erros - studentizados e o valors preditos
+  rs <- rstudent(mod) # extraindo os resíduos
+  yp <- predict(mod) # extraindo os preditos
+  
+  ## salvar os valores no objeto data_frame
+  df_aux <- df_aux |>
+    add_column(rs,yp)
+
+  
+  ## Criar o hitograma dos resíduos
+  plot_hist_res <- df_aux |>
+    ggplot(aes(x=rs)) +
+    geom_histogram(
+      bins=12,
+      color="black",
+      fill="lightgray") +
+    theme_bw()
+  
+  # Resíduos vs Preditos (outliers)
+  plot_res_pred <- df_aux |>
+    ggplot(aes(x=yp, y=rs)) +
+    geom_point() +
+    geom_hline(
+      yintercept = c(3.5,-3.5),
+      color="red",
+      linetype = "dashed")+
+    theme_bw()
+  
+  
+  # QQ-Plot (Gráfico Quantil-Quantil)
+  plot_qq <- df_aux |>
+    ggplot(aes(sample = rs)) +
+    geom_qq(color="blue") +
+    geom_qq_line(colour = "red") +
+    theme_bw()
+  
+
+  print(plot_hist_res)
+  print(plot_res_pred)
+  print(plot_qq)
+
+  
+  print("---------- Testes de Normalidade ---------")
+
+  print(shapiro.test(rs))
+  print(lillie.test(rs))
+  print(ad.test(rs))
+  print(cvm.test(rs))
+  
+  print("---------- Homogeneidade das Variâncias ---------")
+  print(levene.test(y, trat, location = "mean"))
+  print(levene.test(y, trat, location = "median"))
+  
+  print("---------- Análise de Variância ---------")
+  crd(trat, y, quali = TRUE, mcomp = "tukey", 
+    hvar = "bartlett", sigT = 0.05, sigF = 0.05)
+
 }
 
 ```

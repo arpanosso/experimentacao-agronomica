@@ -1,0 +1,135 @@
+---
+title: "Aula 12"
+author: "Panosso, A. R."
+date: "2026-12-09"
+output:
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      error = FALSE,
+                      message = FALSE,
+                      warning = FALSE)
+```
+
+# Regressão Polinomial
+
+## Carregando Pacotes
+
+Vamos carregar todos os pacotes para análise, para colocar a chunk usamos o atalho "CONTROL + ALT + i"
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(nortest)
+library(lawstat)
+library(ExpDes)
+```
+
+## Carregando o Banco de dados
+
+```{r}
+data_set_reg <- read_xlsx("../data/regP2O5.xlsx") |> 
+  clean_names()
+```
+
+## Resumo do banco de dados
+
+```{r}
+glimpse(data_set_reg)
+```
+
+## Conseguir os níveis dos tratamentos (diferentes doses do adubo)
+```{r}
+
+
+```
+
+
+## Criar o gráfico de dispesão de y em função das doses
+```{r}
+
+
+```
+
+# Uma vez que temos 5 níveis do fator, vamos testar até a ordem
+# 4 (k-1), ou seja, Linear, Quadrático, Cúbico e 4ª ordem
+```{r}
+
+
+```
+
+Vamos testa os efeitos individualmente, e como regra de decisão escolhemos aquele que apresentar significância do test F e de seus parâmetros (b0, b1, b2...bp)
+
+## Criar os efeitos (lienar ao de quarta ordem
+```{r}
+
+
+```
+
+### Testar o modelo linear
+```{r}
+
+
+```
+
+### Testar o Modelo Quadrático
+```{r}
+
+
+```
+
+### Testar o Modelo Cúbico
+```{r}
+
+
+```
+
+### Testar o Modelo 4ª ordem
+```{r}
+
+
+```
+
+### Escolher o modelo e realizar a anova - DBC
+```{r}
+
+
+```
+
+## Testar os presupostos
+## Normalidade dos Erros
+## Estudo dos Outliers
+## Homocedasticidade
+## Tranformações se necessário
+
+
+## Extraindo os coeficientes estimados
+Inicialmente precisamos dos coeficientes estimados para os parâmetros b0, b1 e b2, neste caso...
+```{r}
+
+
+```
+
+## Construindo o Gráfico
+```{r}
+
+
+```
+
+## Gráfico com as Médias
+```{r}
+
+
+```
+
+## Usando o pacote ExpDes
+```{r}
+
+
+```
+
+
+

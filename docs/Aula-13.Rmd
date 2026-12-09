@@ -1,0 +1,62 @@
+---
+title: "Aula 12"
+author: "Panosso, A. R."
+date: "2026-12-09"
+output:
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      error = FALSE,
+                      message = FALSE,
+                      warning = FALSE)
+```
+
+# Regressão Polinomial
+
+## Carregando Pacotes
+
+Vamos carregar todos os pacotes para análise, para colocar a chunk usamos o atalho "CONTROL + ALT + i"
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(nortest)
+library(lawstat)
+library(ExpDes)
+```
+
+## Carregando o Banco de dados
+
+```{r}
+data_set_fat <- read_xlsx("../data/crotalaria.xlsx") |> 
+  clean_names()
+```
+
+## Resumo do banco de dados
+
+```{r}
+glimpse(data_set_fat)
+```
+
+## Testar as Presuposições
+
+Siga o delineamento experimental (DIC, DBC, DQL)
+
+Precisamos criar os tratamentos, que são as combinações do níves dos fatores
+
+## Médias dos Tratamentos (Modelo Geral)
+
+## Médias Para o Fator A 
+
+## Médias Para o Fator B  
+
+## Quadro das médias
+
+## Testar as pressuposições da Anova
+
+## A análise de variância considerando o Delineamento de Tratamentos
+
+
